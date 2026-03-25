@@ -1,0 +1,27 @@
+# trace-guardian
+
+> Real-time failure detection and diagnosis for LLM multi-agent systems.
+
+## Docs
+
+- [README](README.md): Overview, install, usage, API reference, architecture
+- [SPEC](SPEC.md): Original requirements, research papers, reference repos, market analysis
+
+## Source Files
+
+- [main.go](main.go): Entry point — calls traced.Execute()
+- [cmd/traced/root.go](cmd/traced/root.go): Cobra root command, --config flag, Execute() function
+- [cmd/traced/serve.go](cmd/traced/serve.go): serve subcommand — wires encoder, vector store, detector, matcher, and REST server
+- [internal/config/config.go](internal/config/config.go): Config struct with server/storage/detection/embedding sections; JSON loading with defaults
+- [internal/trace/schema.go](internal/trace/schema.go): Core types: Trace, Step, StepType, Framework, AnalysisResult, Anomaly, RootCause
+- [internal/trace/parser.go](internal/trace/parser.go): ParseJSON, ParseJSONStream (NDJSON), FromOTelSpans, Tokenize, StepText
+- [internal/trace/normalizer.go](internal/trace/normalizer.go): Trace normalization — step ordering, field sanitization, deduplication
+- [internal/embedding/encoder.go](internal/embedding/encoder.go): TF-IDF encoder with Gaussian random projection; Fit, Encode, EncodeStep
+- [internal/embedding/contrastive.go](internal/embedding/contrastive.go): Contrastive loss helpers for normal vs anomalous embedding separation
+- [internal/index/vector_store.go](internal/index/vector_store.go): In-memory flat cosine-distance vector index; Add, KNN, KNNByType, NormalCount, LabelAnomaly
+- [internal/detection/anomaly_score.go](internal/detection/anomaly_score.go): KNNScore (sigmoid), ErrorAdjust, LoopDetect, OverallTraceScore (p90)
+- [internal/detection/detector.go](internal/detection/detector.go): Detector — per-step encoding, kNN scoring, loop detection, result assembly
+- [internal/diagnosis/root_cause.go](internal/diagnosis/root_cause.go): Matcher.Diagnose — maps anomalies to categories: loop, tool_failure, coordination_failure, context_overflow, slow_response
+- [internal/diagnosis/playbook.go](internal/diagnosis/playbook.go): Built-in remediation playbooks; PlaybookForCategory, AllPlaybooks
+- [internal/ingest/http_handler.go](internal/ingest/http_handler.go): HTTP ingest handler — /ingest, /ingest/otel, /ingest/batch
+- [internal/api/rest_server.go](internal/api/rest_server.go): REST API server — routes, in-memory result cache, /health, /stats, /playbooks, /results/
